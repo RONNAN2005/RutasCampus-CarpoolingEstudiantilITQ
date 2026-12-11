@@ -84,7 +84,7 @@ public class AuthRepository {
 
         String cleanCorreo = correo.trim().toLowerCase();
         if (!validarCorreoITQ(cleanCorreo)) {
-            authErrorLiveData.setValue("Acceso restringido. Debes ingresar con tu correo institucional (@itq.edu.mx).");
+            authErrorLiveData.setValue("Acceso restringido. Debes ingresar con tu correo institucional (@queretaro.tecnm.mx / @itq.edu.mx).");
             return;
         }
 
@@ -133,7 +133,7 @@ public class AuthRepository {
 
         String cleanCorreo = correo != null ? correo.trim().toLowerCase() : "";
         if (!validarCorreoITQ(cleanCorreo)) {
-            authErrorLiveData.setValue("El registro requiere un correo institucional válido (@itq.edu.mx).");
+            authErrorLiveData.setValue("El registro requiere un correo institucional válido (@queretaro.tecnm.mx / @itq.edu.mx).");
             return;
         }
 

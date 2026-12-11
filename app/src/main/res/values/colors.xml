@@ -2,12 +2,29 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="itq_primary">#800020</color>
-    <color name="itq_primary_dark">#5B0017</color>
+    <color name="itq_primary">@color/status_orange</color>
+    <color name="itq_primary_dark">@color/status_red</color>
     <color name="itq_accent">#0288D1</color>
+
+    <!-- Theme dynamic colors (Light Mode) -->
     <color name="itq_bg_light">#F5F7FA</color>
     <color name="itq_card_bg">#FFFFFF</color>
+    <color name="itq_text_primary">#1C1B1F</color>
+    <color name="itq_text_secondary">#49454F</color>
+
+    <!-- Placeholder / Hint colors with high visibility in Light Mode -->
+    <color name="itq_placeholder">#374151</color>
+    <color name="itq_placeholder_active">#0288D1</color>
+
+    <!-- Contextual UI colors -->
+    <color name="itq_chip_bg">#EAECEF</color>
+    <color name="itq_banner_bg">#E3F2FD</color>
+    <color name="itq_banner_text">#0D47A1</color>
+    <color name="itq_btn_neutral">#424242</color>
+
+    <!-- Status colors -->
     <color name="status_green">#2E7D32</color>
     <color name="status_orange">#EF6C00</color>
-    <color name="status_red">#C62828</color>
+    <!-- Red changed to warm balanced orange for details (not too bright, not too dark) -->
+    <color name="status_red">#D85A00</color>
 </resources>

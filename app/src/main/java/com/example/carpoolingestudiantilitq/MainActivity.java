@@ -2,12 +2,15 @@ package com.example.carpoolingestudiantilitq;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -18,9 +21,11 @@ import com.example.carpoolingestudiantilitq.model.Viaje;
 import com.example.carpoolingestudiantilitq.ui.CrearViajeActivity;
 import com.example.carpoolingestudiantilitq.ui.DetalleViajeActivity;
 import com.example.carpoolingestudiantilitq.ui.LoginActivity;
+import com.example.carpoolingestudiantilitq.util.ThemePreferences;
 import com.example.carpoolingestudiantilitq.viewmodel.AuthViewModel;
 import com.example.carpoolingestudiantilitq.viewmodel.ConductorViewModel;
 import com.example.carpoolingestudiantilitq.viewmodel.PasajeroViewModel;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.google.android.material.tabs.TabLayout;
 
@@ -46,6 +51,11 @@ public class MainActivity extends AppCompatActivity implements ViajesAdapter.OnV
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        if (toolbar != null) {
+            setSupportActionBar(toolbar);
+        }
 
         authViewModel = new ViewModelProvider(this).get(AuthViewModel.class);
         pasajeroViewModel = new ViewModelProvider(this).get(PasajeroViewModel.class);
@@ -95,9 +105,7 @@ public class MainActivity extends AppCompatActivity implements ViajesAdapter.OnV
     }
 
     private void setupListeners() {
-        btnCerrarSesion.setOnClickListener(v -> {
-            authViewModel.cerrarSesion();
-        });
+        btnCerrarSesion.setOnClickListener(v -> authViewModel.cerrarSesion());
 
         fabPublicarViaje.setOnClickListener(v -> {
             if (currentUser != null && currentUser.isConductor()) {
@@ -129,19 +137,13 @@ public class MainActivity extends AppCompatActivity implements ViajesAdapter.OnV
 
         if (tabIndex == 0) {
             // Buscar Viajes (Pasajero)
-            pasajeroViewModel.getViajesDisponiblesLiveData().observe(this, viajes -> {
-                actualizarLista(viajes);
-            });
+            pasajeroViewModel.getViajesDisponiblesLiveData().observe(this, viajes -> actualizarLista(viajes));
         } else if (tabIndex == 1) {
             // Mis Trayectos (Conductor)
-            conductorViewModel.getMisViajesLiveData(currentUser.getUid()).observe(this, viajes -> {
-                actualizarLista(viajes);
-            });
+            conductorViewModel.getMisViajesLiveData(currentUser.getUid()).observe(this, viajes -> actualizarLista(viajes));
         } else if (tabIndex == 2) {
             // Mis Solicitudes (Pasajero)
-            pasajeroViewModel.getViajesDisponiblesLiveData().observe(this, viajes -> {
-                actualizarLista(viajes);
-            });
+            pasajeroViewModel.getViajesDisponiblesLiveData().observe(this, viajes -> actualizarLista(viajes));
         }
     }
 
@@ -154,6 +156,43 @@ public class MainActivity extends AppCompatActivity implements ViajesAdapter.OnV
             tvEmptyState.setVisibility(View.GONE);
             viajesAdapter.setViajes(viajes);
         }
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_main, menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == R.id.action_settings) {
+            mostrarDialogoAjustesTema();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+
+    private void mostrarDialogoAjustesTema() {
+        String[] opciones = {"☀️ Modo Claro", "🌙 Modo Oscuro (Gris Confortable)", "📱 Predeterminado del Sistema"};
+        int currentMode = ThemePreferences.getThemeMode(this);
+        int selectedIndex = 2;
+        if (currentMode == ThemePreferences.THEME_LIGHT) selectedIndex = 0;
+        else if (currentMode == ThemePreferences.THEME_DARK) selectedIndex = 1;
+
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("Ajustes de Tema")
+                .setSingleChoiceItems(opciones, selectedIndex, (dialog, which) -> {
+                    int newMode;
+                    if (which == 0) newMode = ThemePreferences.THEME_LIGHT;
+                    else if (which == 1) newMode = ThemePreferences.THEME_DARK;
+                    else newMode = ThemePreferences.THEME_SYSTEM;
+
+                    ThemePreferences.setThemeMode(MainActivity.this, newMode);
+                    dialog.dismiss();
+                })
+                .setNegativeButton("Cancelar", null)
+                .show();
     }
 
     @Override

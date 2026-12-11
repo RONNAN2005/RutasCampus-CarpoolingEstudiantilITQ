@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "89959225942",
+    "project_id": "ruta-campus---itq",
+    "storage_bucket": "ruta-campus---itq.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:89959225942:android:d497670e61b994ae2479f7",
+        "android_client_info": {
+          "package_name": "com.example.carpoolingestudiantilitq"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDvQnUgL9PE1vb4Eu2uBdX9BA9Y_Fcqsjc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:89959225942:android:39b4a0089687a4da2479f7",
+        "android_client_info": {
+          "package_name": "com.example.carpoolingestudiuantilitq"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDvQnUgL9PE1vb4Eu2uBdX9BA9Y_Fcqsjc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

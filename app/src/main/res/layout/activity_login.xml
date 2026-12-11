@@ -13,10 +13,22 @@
         android:padding="24dp"
         android:gravity="center_horizontal">
 
+        <!-- Botón de Ajuste de Tema superior -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnThemeSettings"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:text="⚙️ Tema"
+            android:textSize="12sp"
+            android:textColor="@color/itq_text_secondary"
+            app:iconTint="@color/itq_text_secondary" />
+
         <ImageView
             android:layout_width="100dp"
             android:layout_height="100dp"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="8dp"
             android:contentDescription="Logo ITQ Carpooling"
             android:src="@drawable/ic_launcher_foreground" />
 
@@ -26,7 +38,7 @@
             android:text="Ruta Campus ITQ"
             android:textSize="26sp"
             android:textStyle="bold"
-            android:textColor="@color/itq_primary"
+            android:textColor="@color/status_red"
             android:layout_marginTop="8dp" />
 
         <TextView
@@ -34,15 +46,15 @@
             android:layout_height="wrap_content"
             android:text="Red de Carpooling Estudiantil TecNM Querétaro"
             android:textSize="14sp"
-            android:textColor="#555555"
-            android:layout_marginBottom="24dp" />
+            android:textColor="@color/itq_text_secondary"
+            android:layout_marginBottom="20dp" />
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:cardCornerRadius="16dp"
             app:cardElevation="6dp"
-            app:cardBackgroundColor="@color/white">
+            app:cardBackgroundColor="@color/itq_card_bg">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -57,7 +69,7 @@
                     android:text="Iniciar Sesión"
                     android:textSize="20sp"
                     android:textStyle="bold"
-                    android:textColor="@color/black"
+                    android:textColor="@color/itq_text_primary"
                     android:layout_marginBottom="16dp" />
 
                 <!-- Campo Nombre (solo registro) -->
@@ -67,6 +79,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="Nombre Completo"
+                    android:textColorHint="@color/itq_placeholder"
+                    app:hintTextColor="@color/itq_placeholder_active"
                     android:visibility="gone"
                     android:layout_marginBottom="12dp">
 
@@ -74,6 +88,7 @@
                         android:id="@+id/etNombre"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:textColor="@color/itq_text_primary"
                         android:inputType="textPersonName" />
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -83,13 +98,16 @@
                     style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Correo Institucional (@itq.edu.mx)"
+                    android:hint="Correo Institucional (@queretaro.tecnm.mx / @itq.edu.mx)"
+                    android:textColorHint="@color/itq_placeholder"
+                    app:hintTextColor="@color/itq_placeholder_active"
                     android:layout_marginBottom="12dp">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etCorreo"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:textColor="@color/itq_text_primary"
                         android:inputType="textEmailAddress" />
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -100,6 +118,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="Contraseña"
+                    android:textColorHint="@color/itq_placeholder"
+                    app:hintTextColor="@color/itq_placeholder_active"
                     app:passwordToggleEnabled="true"
                     android:layout_marginBottom="12dp">
 
@@ -107,6 +127,7 @@
                         android:id="@+id/etPassword"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:textColor="@color/itq_text_primary"
                         android:inputType="textPassword" />
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -117,6 +138,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="Teléfono de Contacto"
+                    android:textColorHint="@color/itq_placeholder"
+                    app:hintTextColor="@color/itq_placeholder_active"
                     android:visibility="gone"
                     android:layout_marginBottom="12dp">
 
@@ -124,6 +147,7 @@
                         android:id="@+id/etTelefono"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:textColor="@color/itq_text_primary"
                         android:inputType="phone" />
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -141,7 +165,7 @@
                         android:layout_height="wrap_content"
                         android:text="Selecciona tu Rol Principal:"
                         android:textStyle="bold"
-                        android:textColor="#333333"
+                        android:textColor="@color/itq_text_primary"
                         android:layout_marginBottom="4dp"/>
 
                     <RadioGroup
@@ -156,6 +180,7 @@
                             android:layout_weight="1"
                             android:layout_height="wrap_content"
                             android:text="Pasajero"
+                            android:textColor="@color/itq_text_primary"
                             android:checked="true"/>
 
                         <RadioButton
@@ -163,6 +188,7 @@
                             android:layout_width="0dp"
                             android:layout_weight="1"
                             android:layout_height="wrap_content"
+                            android:textColor="@color/itq_text_primary"
                             android:text="Conductor"/>
 
                         <RadioButton
@@ -170,6 +196,7 @@
                             android:layout_width="0dp"
                             android:layout_weight="1"
                             android:layout_height="wrap_content"
+                            android:textColor="@color/itq_text_primary"
                             android:text="Ambos"/>
                     </RadioGroup>
                 </LinearLayout>
@@ -181,6 +208,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="Info de Vehículo (ej. Versa Gris - Placas UKJ-123)"
+                    android:textColorHint="@color/itq_placeholder"
+                    app:hintTextColor="@color/itq_placeholder_active"
                     android:visibility="gone"
                     android:layout_marginBottom="16dp">
 
@@ -188,6 +217,7 @@
                         android:id="@+id/etVehiculo"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:textColor="@color/itq_text_primary"
                         android:inputType="textCapWords" />
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -199,7 +229,7 @@
                     android:text="Ingresar"
                     android:textSize="16sp"
                     app:cornerRadius="8dp"
-                    android:backgroundTint="@color/itq_primary" />
+                    android:backgroundTint="@color/status_red" />
 
                 <!-- Conmutador entre Login y Registro -->
                 <TextView
@@ -223,7 +253,7 @@
             android:layout_height="wrap_content"
             android:text="Modo Demostración Rápida (Evaluación Docente):"
             android:textStyle="bold"
-            android:textColor="#666666"
+            android:textColor="@color/itq_text_secondary"
             android:layout_marginTop="24dp"
             android:layout_marginBottom="8dp"/>
 
@@ -240,8 +270,8 @@
                 android:layout_height="wrap_content"
                 android:text="Demo Conductor"
                 android:textSize="12sp"
-                android:textColor="@color/itq_primary"
-                app:strokeColor="@color/itq_primary"
+                android:textColor="@color/status_red"
+                app:strokeColor="@color/status_red"
                 android:layout_marginEnd="6dp"/>
 
             <com.google.android.material.button.MaterialButton

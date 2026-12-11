@@ -15,7 +15,7 @@
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="@color/itq_primary"
+            android:background="@color/status_red"
             app:title="Ruta Campus ITQ"
             app:subtitle="Carpooling Estudiantil"
             app:titleTextColor="@color/white"
@@ -25,7 +25,7 @@
             android:id="@+id/tabLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/itq_primary"
+            android:background="@color/status_red"
             app:tabTextColor="#BBFFFFFF"
             app:tabSelectedTextColor="@color/white"
             app:tabIndicatorColor="@color/white">
@@ -60,7 +60,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:background="#E3F2FD"
+            android:background="@color/itq_banner_bg"
             android:padding="12dp"
             android:gravity="center_vertical">
 
@@ -71,7 +71,7 @@
                 android:layout_height="wrap_content"
                 android:text="Sesión iniciada como: Estudiante ITQ"
                 android:textSize="13sp"
-                android:textColor="#0D47A1"
+                android:textColor="@color/itq_banner_text"
                 android:textStyle="bold" />
 
             <com.google.android.material.button.MaterialButton
@@ -81,7 +81,7 @@
                 android:layout_height="wrap_content"
                 android:text="Cerrar Sesión"
                 android:textSize="12sp"
-                android:textColor="#C62828" />
+                android:textColor="@color/status_red" />
         </LinearLayout>
 
         <androidx.recyclerview.widget.RecyclerView
@@ -98,7 +98,7 @@
             android:layout_height="wrap_content"
             android:text="No hay trayectos disponibles por el momento."
             android:textSize="15sp"
-            android:textColor="#777777"
+            android:textColor="@color/itq_text_secondary"
             android:layout_gravity="center"
             android:visibility="gone"
             android:layout_marginTop="48dp" />
@@ -114,7 +114,7 @@
         android:layout_margin="16dp"
         android:text="Publicar Trayecto"
         android:textColor="@color/white"
-        android:backgroundTint="@color/itq_primary"
+        android:backgroundTint="@color/status_red"
         app:iconTint="@color/white"/>
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

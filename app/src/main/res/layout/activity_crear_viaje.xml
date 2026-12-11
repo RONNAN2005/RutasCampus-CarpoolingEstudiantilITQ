@@ -18,7 +18,7 @@
             android:text="Publicar Nuevo Trayecto"
             android:textSize="22sp"
             android:textStyle="bold"
-            android:textColor="@color/itq_primary"
+            android:textColor="@color/status_red"
             android:layout_marginBottom="4dp" />
 
         <TextView
@@ -26,7 +26,7 @@
             android:layout_height="wrap_content"
             android:text="Comparte tu viaje con la comunidad del ITQ"
             android:textSize="14sp"
-            android:textColor="#666666"
+            android:textColor="@color/itq_text_secondary"
             android:layout_marginBottom="20dp" />
 
         <com.google.android.material.card.MaterialCardView
@@ -34,7 +34,7 @@
             android:layout_height="wrap_content"
             app:cardCornerRadius="12dp"
             app:cardElevation="4dp"
-            app:cardBackgroundColor="@color/white">
+            app:cardBackgroundColor="@color/itq_card_bg">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -48,6 +48,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="Punto de Origen (ej. Plaza del Parque)"
+                    android:textColorHint="@color/itq_placeholder"
+                    app:hintTextColor="@color/itq_placeholder_active"
                     android:layout_marginBottom="12dp">
 
                     <com.google.android.material.textfield.TextInputEditText
@@ -55,6 +57,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="textCapWords"
+                        android:textColor="@color/itq_text_primary"
                         android:text="Plaza del Parque, Qro." />
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -64,7 +67,7 @@
                     android:layout_height="wrap_content"
                     android:text="Destino Campus ITQ:"
                     android:textStyle="bold"
-                    android:textColor="#333333"
+                    android:textColor="@color/itq_text_primary"
                     android:layout_marginBottom="4dp"/>
 
                 <RadioGroup
@@ -79,12 +82,14 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="ITQ Campus Centro (Av. Tecnológico)"
+                        android:textColor="@color/itq_text_primary"
                         android:checked="true"/>
 
                     <RadioButton
                         android:id="@+id/rbCampusNorte"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:textColor="@color/itq_text_primary"
                         android:text="ITQ Campus Norte (Juriquilla)"/>
                 </RadioGroup>
 
@@ -94,6 +99,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="Hora de Salida (ej. 07:30 AM)"
+                    android:textColorHint="@color/itq_placeholder"
+                    app:hintTextColor="@color/itq_placeholder_active"
                     android:layout_marginBottom="12dp">
 
                     <com.google.android.material.textfield.TextInputEditText
@@ -101,6 +108,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="textShortMessage"
+                        android:textColor="@color/itq_text_primary"
                         android:text="07:30 AM" />
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -110,6 +118,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="Asientos Disponibles en tu Vehículo"
+                    android:textColorHint="@color/itq_placeholder"
+                    app:hintTextColor="@color/itq_placeholder_active"
                     android:layout_marginBottom="20dp">
 
                     <com.google.android.material.textfield.TextInputEditText
@@ -117,6 +127,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="number"
+                        android:textColor="@color/itq_text_primary"
                         android:text="3" />
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -127,7 +138,7 @@
                     android:text="Publicar Trayecto"
                     android:textSize="16sp"
                     app:cornerRadius="8dp"
-                    android:backgroundTint="@color/itq_primary" />
+                    android:backgroundTint="@color/status_red" />
 
             </LinearLayout>
 

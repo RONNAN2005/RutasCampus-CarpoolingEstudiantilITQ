@@ -1,7 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+    <!-- Base application theme for Dark Mode. -->
     <style name="Base.Theme.CarpoolingEstudiantilITQ" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+        <!-- Primary brand colors -->
+        <item name="colorPrimary">@color/itq_primary</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/itq_accent</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="android:colorBackground">@color/itq_bg_light</item>
+
+        <!-- Text and Placeholder / Hint Visibility customization -->
+        <item name="android:textColorPrimary">@color/itq_text_primary</item>
+        <item name="android:textColorSecondary">@color/itq_text_secondary</item>
+        <item name="android:textColorHint">@color/itq_placeholder</item>
+        <item name="colorOnSurfaceVariant">@color/itq_placeholder</item>
+
+        <!-- Custom TextInputLayout style for high-visibility placeholders -->
+        <item name="textInputStyle">@style/Widget.App.TextInputLayout</item>
+    </style>
+
+    <style name="Theme.CarpoolingEstudiantilITQ" parent="Base.Theme.CarpoolingEstudiantilITQ" />
+
+    <style name="Widget.App.TextInputLayout" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+        <item name="android:textColorHint">@color/itq_placeholder</item>
+        <item name="hintTextColor">@color/itq_placeholder_active</item>
+        <item name="placeholderTextColor">@color/itq_placeholder</item>
+        <item name="boxStrokeColor">@color/itq_placeholder</item>
     </style>
 </resources>

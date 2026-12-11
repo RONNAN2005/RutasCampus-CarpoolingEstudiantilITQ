@@ -6,7 +6,7 @@
     android:layout_marginVertical="4dp"
     app:cardCornerRadius="8dp"
     app:cardElevation="2dp"
-    app:cardBackgroundColor="@color/white">
+    app:cardBackgroundColor="@color/itq_card_bg">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -21,7 +21,7 @@
             android:text="Pasajero: Ana Sofía Torres"
             android:textSize="15sp"
             android:textStyle="bold"
-            android:textColor="@color/black" />
+            android:textColor="@color/itq_text_primary" />
 
         <TextView
             android:id="@+id/tvSolPuntoAbordaje"
@@ -29,7 +29,7 @@
             android:layout_height="wrap_content"
             android:text="Abordaje: Frente a HEB Bernardo Quintana"
             android:textSize="13sp"
-            android:textColor="#555555"
+            android:textColor="@color/itq_text_secondary"
             android:layout_marginTop="2dp"
             android:layout_marginBottom="8dp" />
 

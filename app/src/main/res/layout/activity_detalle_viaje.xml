@@ -33,7 +33,7 @@
             android:layout_height="wrap_content"
             app:cardCornerRadius="12dp"
             app:cardElevation="4dp"
-            app:cardBackgroundColor="@color/white"
+            app:cardBackgroundColor="@color/itq_card_bg"
             android:layout_marginBottom="16dp">
 
             <LinearLayout
@@ -49,7 +49,7 @@
                     android:text="Origen ➔ Destino"
                     android:textSize="18sp"
                     android:textStyle="bold"
-                    android:textColor="@color/itq_primary"
+                    android:textColor="@color/status_red"
                     android:layout_marginBottom="4dp"/>
 
                 <TextView
@@ -58,7 +58,7 @@
                     android:layout_height="wrap_content"
                     android:text="Conductor: Carlos Mendoza"
                     android:textSize="14sp"
-                    android:textColor="#444444"
+                    android:textColor="@color/itq_text_secondary"
                     android:layout_marginBottom="2dp"/>
 
                 <TextView
@@ -67,7 +67,7 @@
                     android:layout_height="wrap_content"
                     android:text="Hora de Salida: 07:30 AM"
                     android:textSize="14sp"
-                    android:textColor="#444444"
+                    android:textColor="@color/itq_text_secondary"
                     android:layout_marginBottom="2dp"/>
 
                 <TextView
@@ -100,7 +100,7 @@
             android:layout_height="wrap_content"
             app:cardCornerRadius="12dp"
             app:cardElevation="4dp"
-            app:cardBackgroundColor="@color/white"
+            app:cardBackgroundColor="@color/itq_card_bg"
             android:layout_marginBottom="16dp">
 
             <LinearLayout
@@ -115,7 +115,7 @@
                     android:text="Solicitar Asiento"
                     android:textSize="16sp"
                     android:textStyle="bold"
-                    android:textColor="@color/black"
+                    android:textColor="@color/itq_text_primary"
                     android:layout_marginBottom="8dp"/>
 
                 <com.google.android.material.textfield.TextInputLayout
@@ -123,12 +123,15 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="Indica tu punto de abordaje sugerido"
+                    android:textColorHint="@color/itq_placeholder"
+                    app:hintTextColor="@color/itq_placeholder_active"
                     android:layout_marginBottom="12dp">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etPuntoAbordaje"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:textColor="@color/itq_text_primary"
                         android:text="Frente a entrada principal" />
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -139,7 +142,7 @@
                     android:text="Enviar Solicitud de Lugar"
                     android:textSize="15sp"
                     app:cornerRadius="8dp"
-                    android:backgroundTint="@color/itq_primary"/>
+                    android:backgroundTint="@color/status_red"/>
 
             </LinearLayout>
 
@@ -152,7 +155,7 @@
             android:layout_height="wrap_content"
             app:cardCornerRadius="12dp"
             app:cardElevation="4dp"
-            app:cardBackgroundColor="@color/white"
+            app:cardBackgroundColor="@color/itq_card_bg"
             android:visibility="gone"
             android:layout_marginBottom="16dp">
 
@@ -168,7 +171,7 @@
                     android:text="Panel de Control del Conductor"
                     android:textSize="16sp"
                     android:textStyle="bold"
-                    android:textColor="@color/black"
+                    android:textColor="@color/itq_text_primary"
                     android:layout_marginBottom="12dp"/>
 
                 <LinearLayout
@@ -203,7 +206,7 @@
                     android:layout_height="wrap_content"
                     android:text="Finalizar Trayecto (Llegada al ITQ)"
                     android:textSize="13sp"
-                    android:backgroundTint="#424242"
+                    android:backgroundTint="@color/itq_btn_neutral"
                     android:layout_marginTop="8dp"/>
 
             </LinearLayout>
@@ -218,7 +221,7 @@
             android:text="Solicitudes de Asiento de Pasajeros:"
             android:textSize="16sp"
             android:textStyle="bold"
-            android:textColor="#333333"
+            android:textColor="@color/itq_text_primary"
             android:layout_marginBottom="8dp"/>
 
         <androidx.recyclerview.widget.RecyclerView
