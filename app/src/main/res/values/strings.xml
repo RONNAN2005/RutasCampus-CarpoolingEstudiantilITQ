@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Ruta Campus ITQ</string>
+    <string name="title_login">Carpooling Estudiantil ITQ</string>
+    <string name="subtitle_login">Movilidad segura para la comunidad del ITQ</string>
+</resources>
