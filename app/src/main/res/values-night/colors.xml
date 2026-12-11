@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="itq_primary">@color/status_orange</color>
+    <color name="itq_primary_dark">@color/status_red</color>
+    <color name="itq_accent">#38BDF8</color>
+
+    <!-- Theme dynamic colors (Dark Mode - Comfortable Dark Gray) -->
+    <color name="itq_bg_light">#121316</color>
+    <color name="itq_card_bg">#22242B</color>
+    <color name="itq_text_primary">#F1F5F9</color>
+    <color name="itq_text_secondary">#94A3B8</color>
+
+    <!-- Placeholder / Hint colors with high visibility in Dark Mode -->
+    <color name="itq_placeholder">#CBD5E1</color>
+    <color name="itq_placeholder_active">#38BDF8</color>
+
+    <!-- Contextual UI colors -->
+    <color name="itq_chip_bg">#333742</color>
+    <color name="itq_banner_bg">#1E293B</color>
+    <color name="itq_banner_text">#93C5FD</color>
+    <color name="itq_btn_neutral">#374151</color>
+
+    <!-- Status colors for Dark Mode -->
+    <color name="status_green">#4ADE80</color>
+    <color name="status_orange">#FB923C</color>
+    <!-- Red changed to warm balanced orange for details -->
+    <color name="status_red">#F97316</color>
+</resources>
