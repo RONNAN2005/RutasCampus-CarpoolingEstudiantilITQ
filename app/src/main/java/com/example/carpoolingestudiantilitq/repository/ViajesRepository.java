@@ -6,9 +6,12 @@ import androidx.lifecycle.MutableLiveData;
 import com.example.carpoolingestudiantilitq.model.Solicitud;
 import com.example.carpoolingestudiantilitq.model.Viaje;
 import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.ListenerRegistration;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,12 +28,11 @@ public class ViajesRepository {
     private final MutableLiveData<Viaje> viajeSeleccionadoLiveData = new MutableLiveData<>();
     private final MutableLiveData<String> operacionStatusLiveData = new MutableLiveData<>();
 
-    // In-memory storage cache & mock fallback
-    private final Map<String, Viaje> mockViajesMap = new HashMap<>();
-    private final Map<String, Solicitud> mockSolicitudesMap = new HashMap<>();
+    private ListenerRegistration viajeDetalleListener;
+    private ListenerRegistration viajesDisponiblesListener;
+    private ListenerRegistration solicitudesViajeListener;
 
     private ViajesRepository() {
-        seedMockData();
     }
 
     public static synchronized ViajesRepository getInstance() {
@@ -40,89 +42,27 @@ public class ViajesRepository {
         return instance;
     }
 
-    private void seedMockData() {
-        Viaje v1 = new Viaje(
-                "viaje_1",
-                "user_conductor_1",
-                "Carlos Mendoza",
-                "Plaza del Parque, Qro.",
-                "ITQ Campus Centro",
-                20.6135, -100.3846,
-                20.5931, -100.3924,
-                "07:30 AM",
-                4,
-                3
-        );
-
-        Viaje v2 = new Viaje(
-                "viaje_2",
-                "user_conductor_1",
-                "Carlos Mendoza",
-                "Juriquilla Santa Fe",
-                "ITQ Campus Norte",
-                20.6978, -100.4431,
-                20.6554, -100.4042,
-                "08:15 AM",
-                3,
-                2
-        );
-
-        Viaje v3 = new Viaje(
-                "viaje_3",
-                "user_conductor_2",
-                "Mariana Ríos",
-                "El Pueblito (Corregidora)",
-                "ITQ Campus Centro",
-                20.5348, -100.4412,
-                20.5931, -100.3924,
-                "07:15 AM",
-                4,
-                4
-        );
-
-        mockViajesMap.put(v1.getId(), v1);
-        mockViajesMap.put(v2.getId(), v2);
-        mockViajesMap.put(v3.getId(), v3);
-
-        Solicitud s1 = new Solicitud(
-                "sol_1",
-                "viaje_1",
-                "user_pasajero_1",
-                "Ana Sofía Torres",
-                "Frente a HEB Bernardo Quintana"
-        );
-        mockSolicitudesMap.put(s1.getId(), s1);
-
-        actualizarListasLocales();
-    }
-
-    private void actualizarListasLocales() {
-        List<Viaje> disponibles = new ArrayList<>();
-        for (Viaje v : mockViajesMap.values()) {
-            if ("programado".equals(v.getEstatus()) || "en_curso".equals(v.getEstatus())) {
-                disponibles.add(v);
-            }
-        }
-        viajesDisponiblesLiveData.postValue(disponibles);
+    private FirebaseFirestore getDb() {
+        return FirebaseFirestore.getInstance();
     }
 
     public LiveData<List<Viaje>> getViajesDisponiblesLiveData() {
-        cargarViajesDisponiblesFirestore();
+        escucharViajesDisponiblesFirestore();
         return viajesDisponiblesLiveData;
     }
 
     public LiveData<List<Viaje>> getMisViajesConductorLiveData(String conductorId) {
-        cargarMisViajesConductor(conductorId);
+        cargarMisViajesConductorFirestore(conductorId);
         return misViajesConductorLiveData;
     }
 
     public LiveData<List<Solicitud>> getMisSolicitudesPasajeroLiveData(String pasajeroId) {
-        cargarMisSolicitudesPasajero(pasajeroId);
+        cargarMisSolicitudesPasajeroFirestore(pasajeroId);
         return misSolicitudesPasajeroLiveData;
     }
 
     public LiveData<List<Solicitud>> getSolicitudesDelViajeLiveData(String viajeId) {
-        cargarSolicitudesDelViaje(viajeId);
+        escucharSolicitudesDelViajeFirestore(viajeId);
         return solicitudesDelViajeLiveData;
     }
 
@@ -138,150 +78,196 @@ public class ViajesRepository {
         viajeSeleccionadoLiveData.postValue(viaje);
     }
 
+    /**
+     * Escucha en tiempo real cualquier cambio de ubicación (latitudActual, longitudActual),
+     * asientosDisponibles o estatus de un viaje específico en Firestore.
+     */
+    public LiveData<Viaje> escucharViajeEnTiempoReal(String viajeId) {
+        if (viajeDetalleListener != null) {
+            viajeDetalleListener.remove();
+        }
+        try {
+            viajeDetalleListener = getDb().collection("viajes").document(viajeId)
+                    .addSnapshotListener((snapshot, error) -> {
+                        if (error != null) {
+                            operacionStatusLiveData.postValue("Error de sincronización GPS: " + error.getMessage());
+                            return;
+                        }
+                        if (snapshot != null && snapshot.exists()) {
+                            Viaje viajeActualizado = snapshot.toObject(Viaje.class);
+                            if (viajeActualizado != null) {
+                                viajeSeleccionadoLiveData.postValue(viajeActualizado);
+                            }
+                        }
+                    });
+        } catch (Exception e) {
+            operacionStatusLiveData.postValue("Firestore no inicializado: " + e.getMessage());
+        }
+        return viajeSeleccionadoLiveData;
+    }
+
     public void crearViaje(Viaje nuevoViaje) {
         if (nuevoViaje.getId() == null || nuevoViaje.getId().isEmpty()) {
             nuevoViaje.setId("v_" + UUID.randomUUID().toString().substring(0, 8));
         }
 
-        mockViajesMap.put(nuevoViaje.getId(), nuevoViaje);
-        actualizarListasLocales();
-        operacionStatusLiveData.postValue("Viaje publicado exitosamente.");
-
         try {
-            FirebaseFirestore db = FirebaseFirestore.getInstance();
-            db.collection("viajes").document(nuevoViaje.getId()).set(nuevoViaje);
-        } catch (Exception ignored) {}
+            getDb().collection("viajes").document(nuevoViaje.getId())
+                    .set(nuevoViaje)
+                    .addOnSuccessListener(unused ->
+                            operacionStatusLiveData.postValue("Viaje publicado en Firestore exitosamente."))
+                    .addOnFailureListener(e ->
+                            operacionStatusLiveData.postValue("Error al publicar viaje: " + e.getMessage()));
+        } catch (Exception e) {
+            operacionStatusLiveData.postValue("Error de conexión: " + e.getMessage());
+        }
     }
 
     public void solicitarAsiento(String viajeId, String pasajeroId, String pasajeroNombre, String puntoAbordaje) {
         String idSol = "sol_" + UUID.randomUUID().toString().substring(0, 8);
         Solicitud solicitud = new Solicitud(idSol, viajeId, pasajeroId, pasajeroNombre, puntoAbordaje);
 
-        mockSolicitudesMap.put(idSol, solicitud);
-        operacionStatusLiveData.postValue("Solicitud enviada al conductor.");
-
         try {
-            FirebaseFirestore db = FirebaseFirestore.getInstance();
-            db.collection("solicitudes").document(idSol).set(solicitud);
-        } catch (Exception ignored) {}
-
-        cargarSolicitudesDelViaje(viajeId);
-        cargarMisSolicitudesPasajero(pasajeroId);
+            getDb().collection("solicitudes").document(idSol)
+                    .set(solicitud)
+                    .addOnSuccessListener(unused ->
+                            operacionStatusLiveData.postValue("Solicitud enviada al conductor."))
+                    .addOnFailureListener(e ->
+                            operacionStatusLiveData.postValue("Error al enviar solicitud: " + e.getMessage()));
+        } catch (Exception e) {
+            operacionStatusLiveData.postValue("Error de conexión: " + e.getMessage());
+        }
     }
 
     public void responderSolicitud(String solicitudId, boolean aceptar) {
-        Solicitud sol = mockSolicitudesMap.get(solicitudId);
-        if (sol != null) {
-            String nuevoEstatus = aceptar ? "aceptada" : "rechazada";
-            sol.setEstatus(nuevoEstatus);
+        String nuevoEstatus = aceptar ? "aceptada" : "rechazada";
 
-            if (aceptar) {
-                Viaje v = mockViajesMap.get(sol.getViajeId());
-                if (v != null && v.getAsientosDisponibles() > 0) {
-                    v.setAsientosDisponibles(v.getAsientosDisponibles() - 1);
-                }
-            }
-
-            operacionStatusLiveData.postValue(aceptar ? "Solicitud ACEPTADA" : "Solicitud RECHAZADA");
-            actualizarListasLocales();
-            cargarSolicitudesDelViaje(sol.getViajeId());
-
-            try {
-                FirebaseFirestore db = FirebaseFirestore.getInstance();
-                db.collection("solicitudes").document(solicitudId).update("estatus", nuevoEstatus);
-                if (aceptar) {
-                    Viaje v = mockViajesMap.get(sol.getViajeId());
-                    if (v != null) {
-                        db.collection("viajes").document(v.getId()).update("asientosDisponibles", v.getAsientosDisponibles());
-                    }
-                }
-            } catch (Exception ignored) {}
+        try {
+            getDb().collection("solicitudes").document(solicitudId)
+                    .get()
+                    .addOnSuccessListener(doc -> {
+                        if (doc.exists()) {
+                            String viajeId = doc.getString("viajeId");
+                            getDb().collection("solicitudes").document(solicitudId)
+                                    .update("estatus", nuevoEstatus)
+                                    .addOnSuccessListener(unused -> {
+                                        operacionStatusLiveData.postValue(aceptar ? "Solicitud ACEPTADA" : "Solicitud RECHAZADA");
+                                        if (aceptar && viajeId != null) {
+                                            getDb().collection("viajes").document(viajeId)
+                                                    .update("asientosDisponibles", FieldValue.increment(-1));
+                                        }
+                                    });
+                        }
+                    })
+                    .addOnFailureListener(e ->
+                            operacionStatusLiveData.postValue("Error al responder solicitud: " + e.getMessage()));
+        } catch (Exception e) {
+            operacionStatusLiveData.postValue("Error de conexión: " + e.getMessage());
         }
     }
 
     public void actualizarEstatusViaje(String viajeId, String nuevoEstatus) {
-        Viaje v = mockViajesMap.get(viajeId);
-        if (v != null) {
-            v.setEstatus(nuevoEstatus);
-            viajeSeleccionadoLiveData.postValue(v);
-            actualizarListasLocales();
-            operacionStatusLiveData.postValue("Estatus del viaje actualizado a: " + nuevoEstatus.toUpperCase());
-
-            try {
-                FirebaseFirestore db = FirebaseFirestore.getInstance();
-                db.collection("viajes").document(viajeId).update("estatus", nuevoEstatus);
-            } catch (Exception ignored) {}
+        try {
+            getDb().collection("viajes").document(viajeId)
+                    .update("estatus", nuevoEstatus)
+                    .addOnSuccessListener(unused ->
+                            operacionStatusLiveData.postValue("Estatus del viaje actualizado a: " + nuevoEstatus.toUpperCase()))
+                    .addOnFailureListener(e ->
+                            operacionStatusLiveData.postValue("Error al actualizar estatus: " + e.getMessage()));
+        } catch (Exception e) {
+            operacionStatusLiveData.postValue("Error de conexión: " + e.getMessage());
         }
     }
 
     public void actualizarUbicacionConductor(String viajeId, double lat, double lng) {
-        Viaje v = mockViajesMap.get(viajeId);
-        if (v != null) {
-            v.setLatitudActual(lat);
-            v.setLongitudActual(lng);
-            viajeSeleccionadoLiveData.postValue(v);
-
-            try {
-                FirebaseFirestore db = FirebaseFirestore.getInstance();
-                Map<String, Object> updates = new HashMap<>();
-                updates.put("latitudActual", lat);
-                updates.put("longitudActual", lng);
-                db.collection("viajes").document(viajeId).update(updates);
-            } catch (Exception ignored) {}
-        }
-    }
-
-    private void cargarViajesDisponiblesFirestore() {
         try {
-            FirebaseFirestore db = FirebaseFirestore.getInstance();
-            db.collection("viajes")
-                    .whereIn("estatus", List.of("programado", "en_curso"))
-                    .get()
-                    .addOnSuccessListener(querySnapshot -> {
-                        if (querySnapshot != null && !querySnapshot.isEmpty()) {
-                            List<Viaje> viajes = new ArrayList<>();
-                            for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
-                                Viaje v = doc.toObject(Viaje.class);
-                                if (v != null) {
-                                    viajes.add(v);
-                                    mockViajesMap.put(v.getId(), v);
-                                }
+            Map<String, Object> updates = new HashMap<>();
+            updates.put("latitudActual", lat);
+            updates.put("longitudActual", lng);
+            getDb().collection("viajes").document(viajeId).update(updates);
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void escucharViajesDisponiblesFirestore() {
+        if (viajesDisponiblesListener != null) {
+            viajesDisponiblesListener.remove();
+        }
+        try {
+            viajesDisponiblesListener = getDb().collection("viajes")
+                    .whereIn("estatus", Arrays.asList("programado", "en_curso"))
+                    .addSnapshotListener((querySnapshot, error) -> {
+                        if (error != null || querySnapshot == null) return;
+                        List<Viaje> viajes = new ArrayList<>();
+                        for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
+                            Viaje v = doc.toObject(Viaje.class);
+                            if (v != null) {
+                                viajes.add(v);
                             }
-                            viajesDisponiblesLiveData.postValue(viajes);
                         }
+                        viajesDisponiblesLiveData.postValue(viajes);
                     });
-        } catch (Exception e) {
-            actualizarListasLocales();
+        } catch (Exception ignored) {
         }
     }
 
-    private void cargarMisViajesConductor(String conductorId) {
-        List<Viaje> misViajes = new ArrayList<>();
-        for (Viaje v : mockViajesMap.values()) {
-            if (v.getConductorId() != null && v.getConductorId().equals(conductorId)) {
-                misViajes.add(v);
-            }
+    private void cargarMisViajesConductorFirestore(String conductorId) {
+        try {
+            getDb().collection("viajes")
+                    .whereEqualTo("conductorId", conductorId)
+                    .addSnapshotListener((querySnapshot, error) -> {
+                        if (error != null || querySnapshot == null) return;
+                        List<Viaje> misViajes = new ArrayList<>();
+                        for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
+                            Viaje v = doc.toObject(Viaje.class);
+                            if (v != null) {
+                                misViajes.add(v);
+                            }
+                        }
+                        misViajesConductorLiveData.postValue(misViajes);
+                    });
+        } catch (Exception ignored) {
         }
-        misViajesConductorLiveData.postValue(misViajes);
     }
 
-    private void cargarMisSolicitudesPasajero(String pasajeroId) {
-        List<Solicitud> misSolicitudes = new ArrayList<>();
-        for (Solicitud s : mockSolicitudesMap.values()) {
-            if (s.getPasajeroId() != null && s.getPasajeroId().equals(pasajeroId)) {
-                misSolicitudes.add(s);
-            }
+    private void cargarMisSolicitudesPasajeroFirestore(String pasajeroId) {
+        try {
+            getDb().collection("solicitudes")
+                    .whereEqualTo("pasajeroId", pasajeroId)
+                    .addSnapshotListener((querySnapshot, error) -> {
+                        if (error != null || querySnapshot == null) return;
+                        List<Solicitud> misSolicitudes = new ArrayList<>();
+                        for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
+                            Solicitud s = doc.toObject(Solicitud.class);
+                            if (s != null) {
+                                misSolicitudes.add(s);
+                            }
+                        }
+                        misSolicitudesPasajeroLiveData.postValue(misSolicitudes);
+                    });
+        } catch (Exception ignored) {
         }
-        misSolicitudesPasajeroLiveData.postValue(misSolicitudes);
     }
 
-    private void cargarSolicitudesDelViaje(String viajeId) {
-        List<Solicitud> solicitudesViaje = new ArrayList<>();
-        for (Solicitud s : mockSolicitudesMap.values()) {
-            if (s.getViajeId() != null && s.getViajeId().equals(viajeId)) {
-                solicitudesViaje.add(s);
-            }
+    private void escucharSolicitudesDelViajeFirestore(String viajeId) {
+        if (solicitudesViajeListener != null) {
+            solicitudesViajeListener.remove();
         }
-        solicitudesDelViajeLiveData.postValue(solicitudesViaje);
+        try {
+            solicitudesViajeListener = getDb().collection("solicitudes")
+                    .whereEqualTo("viajeId", viajeId)
+                    .addSnapshotListener((querySnapshot, error) -> {
+                        if (error != null || querySnapshot == null) return;
+                        List<Solicitud> solicitudesViaje = new ArrayList<>();
+                        for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
+                            Solicitud s = doc.toObject(Solicitud.class);
+                            if (s != null) {
+                                solicitudesViaje.add(s);
+                            }
+                        }
+                        solicitudesDelViajeLiveData.postValue(solicitudesViaje);
+                    });
+        } catch (Exception ignored) {
+        }
     }
 }

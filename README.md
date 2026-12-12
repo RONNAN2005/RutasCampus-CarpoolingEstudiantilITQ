@@ -41,7 +41,7 @@
 
 | Módulo / Requisito | Servicio / API Nativa | Descripción de Implementación |
 | :--- | :--- | :--- |
-| **Autenticación Segura** | Firebase Auth | Validación obligatoria de dominio de correo institucional (`@itq.edu.mx` / `@queretaro.tecnm.mx`). |
+| **Autenticación Segura** | Firebase Auth | Validación obligatoria de dominio de correo institucional (`@queretaro.tecnm.mx` / `@queretaro.tecnm.mx`). |
 | **Persistencia NoSQL** | Cloud Firestore / Local Repo | Colecciones `usuarios`, `viajes` y `solicitudes` con sincronización en tiempo real y fallback local para AVD. |
 | **Ubicación & Guiado GPS** | Google Maps SDK + Location API | Renderizado de ruta, marcadores vectoriales interactivos y transmisión/simulación de coordenadas en tiempo real. |
 | **Notificaciones Instantáneas** | Firebase Cloud Messaging (FCM) | Alertas push e in-app prioritarias al confirmar asiento, cambio de estatus o llegada del conductor al campus. |
@@ -117,10 +117,10 @@ Para ejecutar las pruebas automatizadas de UI en un emulador o dispositivo conec
 Para facilitar la auditoría y evaluación rápida por parte del docente, se incluyen los botones de **Demostración Rápida** en la pantalla de inicio de sesión o se pueden utilizar las siguientes credenciales preconfiguradas:
 
 ### 🚘 Cuenta Conductor (Publicar Trayectos y Aprobar Asientos):
-* **Correo Institucional:** `carlos.mendoza@itq.edu.mx`
+* **Correo Institucional:** `carlos.mendoza@queretaro.tecnm.mx`
 * **Contraseña:** `123456`
 * **Vehículo:** Nissan Versa Gris - Placas UKJ-88-12
 
 ### 🚌 Cuenta Pasajero (Buscar Rutas y Solicitar Asientos):
-* **Correo Institucional:** `ana.torres@itq.edu.mx`
+* **Correo Institucional:** `ana.torres@queretaro.tecnm.mx`
 * **Contraseña:** `123456`

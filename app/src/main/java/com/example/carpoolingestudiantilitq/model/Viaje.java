@@ -1,5 +1,8 @@
 package com.example.carpoolingestudiantilitq.model;
 
+import com.google.firebase.firestore.GeoPoint;
+import com.google.firebase.firestore.PropertyName;
+
 import java.io.Serializable;
 
 public class Viaje implements Serializable {
@@ -11,7 +14,7 @@ public class Viaje implements Serializable {
     private double origenLat;
     private double origenLng;
     private double destinoLat;
-    double destinoLng;
+    private double destinoLng;
     private double latitudActual;
     private double longitudActual;
     private String horaSalida;
@@ -21,7 +24,7 @@ public class Viaje implements Serializable {
     private long timestamp;
 
     public Viaje() {
-        // Required empty constructor for Firestore
+        // Constructor vacío requerido por Firestore
     }
 
     public Viaje(String id, String conductorId, String conductorNombre, String origenNombre,
@@ -45,131 +48,64 @@ public class Viaje implements Serializable {
         this.timestamp = System.currentTimeMillis();
     }
 
-    public String getId() {
-        return id;
+    @PropertyName("origen_coords")
+    public GeoPoint getOrigenCoords() {
+        return new GeoPoint(origenLat, origenLng);
     }
 
-    public void setId(String id) {
-        this.id = id;
+    @PropertyName("origen_coords")
+    public void setOrigenCoords(GeoPoint geoPoint) {
+        if (geoPoint != null) {
+            this.origenLat = geoPoint.getLatitude();
+            this.origenLng = geoPoint.getLongitude();
+        }
     }
 
-    public String getConductorId() {
-        return conductorId;
-    }
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
 
-    public void setConductorId(String conductorId) {
-        this.conductorId = conductorId;
-    }
+    public String getConductorId() { return conductorId; }
+    public void setConductorId(String conductorId) { this.conductorId = conductorId; }
 
-    public String getConductorNombre() {
-        return conductorNombre;
-    }
+    public String getConductorNombre() { return conductorNombre; }
+    public void setConductorNombre(String conductorNombre) { this.conductorNombre = conductorNombre; }
 
-    public void setConductorNombre(String conductorNombre) {
-        this.conductorNombre = conductorNombre;
-    }
+    public String getOrigenNombre() { return origenNombre; }
+    public void setOrigenNombre(String origenNombre) { this.origenNombre = origenNombre; }
 
-    public String getOrigenNombre() {
-        return origenNombre;
-    }
+    public String getDestinoNombre() { return destinoNombre; }
+    public void setDestinoNombre(String destinoNombre) { this.destinoNombre = destinoNombre; }
 
-    public void setOrigenNombre(String origenNombre) {
-        this.origenNombre = origenNombre;
-    }
+    public double getOrigenLat() { return origenLat; }
+    public void setOrigenLat(double origenLat) { this.origenLat = origenLat; }
 
-    public String getDestinoNombre() {
-        return destinoNombre;
-    }
+    public double getOrigenLng() { return origenLng; }
+    public void setOrigenLng(double origenLng) { this.origenLng = origenLng; }
 
-    public void setDestinoNombre(String destinoNombre) {
-        this.destinoNombre = destinoNombre;
-    }
+    public double getDestinoLat() { return destinoLat; }
+    public void setDestinoLat(double destinoLat) { this.destinoLat = destinoLat; }
 
-    public double getOrigenLat() {
-        return origenLat;
-    }
+    public double getDestinoLng() { return destinoLng; }
+    public void setDestinoLng(double destinoLng) { this.destinoLng = destinoLng; }
 
-    public void setOrigenLat(double origenLat) {
-        this.origenLat = origenLat;
-    }
+    public double getLatitudActual() { return latitudActual; }
+    public void setLatitudActual(double latitudActual) { this.latitudActual = latitudActual; }
 
-    public double getOrigenLng() {
-        return origenLng;
-    }
+    public double getLongitudActual() { return longitudActual; }
+    public void setLongitudActual(double longitudActual) { this.longitudActual = longitudActual; }
 
-    public void setOrigenLng(double origenLng) {
-        this.origenLng = origenLng;
-    }
+    public String getHoraSalida() { return horaSalida; }
+    public void setHoraSalida(String horaSalida) { this.horaSalida = horaSalida; }
 
-    public double getDestinoLat() {
-        return destinoLat;
-    }
+    public int getAsientosTotales() { return asientosTotales; }
+    public void setAsientosTotales(int asientosTotales) { this.asientosTotales = asientosTotales; }
 
-    public void setDestinoLat(double destinoLat) {
-        this.destinoLat = destinoLat;
-    }
+    public int getAsientosDisponibles() { return asientosDisponibles; }
+    public void setAsientosDisponibles(int asientosDisponibles) { this.asientosDisponibles = asientosDisponibles; }
 
-    public double getDestinoLng() {
-        return destinoLng;
-    }
+    public String getEstatus() { return estatus; }
+    public void setEstatus(String estatus) { this.estatus = estatus; }
 
-    public void setDestinoLng(double destinoLng) {
-        this.destinoLng = destinoLng;
-    }
-
-    public double getLatitudActual() {
-        return latitudActual;
-    }
-
-    public void setLatitudActual(double latitudActual) {
-        this.latitudActual = latitudActual;
-    }
-
-    public double getLongitudActual() {
-        return longitudActual;
-    }
-
-    public void setLongitudActual(double longitudActual) {
-        this.longitudActual = longitudActual;
-    }
-
-    public String getHoraSalida() {
-        return horaSalida;
-    }
-
-    public void setHoraSalida(String horaSalida) {
-        this.horaSalida = horaSalida;
-    }
-
-    public int getAsientosTotales() {
-        return asientosTotales;
-    }
-
-    public void setAsientosTotales(int asientosTotales) {
-        this.asientosTotales = asientosTotales;
-    }
-
-    public int getAsientosDisponibles() {
-        return asientosDisponibles;
-    }
-
-    public void setAsientosDisponibles(int asientosDisponibles) {
-        this.asientosDisponibles = asientosDisponibles;
-    }
-
-    public String getEstatus() {
-        return estatus;
-    }
-
-    public void setEstatus(String estatus) {
-        this.estatus = estatus;
-    }
-
-    public long getTimestamp() {
-        return timestamp;
-    }
-
-    public void setTimestamp(long timestamp) {
-        this.timestamp = timestamp;
-    }
+    public long getTimestamp() { return timestamp; }
+    public void setTimestamp(long timestamp) { this.timestamp = timestamp; }
 }

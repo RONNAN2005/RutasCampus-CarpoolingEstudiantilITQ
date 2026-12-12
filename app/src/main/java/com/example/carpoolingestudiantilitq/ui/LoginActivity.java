@@ -144,15 +144,15 @@ public class LoginActivity extends AppCompatActivity {
         });
 
         btnDemoConductor.setOnClickListener(v -> {
-            etCorreo.setText("carlos.mendoza@itq.edu.mx");
+            etCorreo.setText("carlos.mendoza@queretaro.tecnm.mx");
             etPassword.setText("123456");
-            authViewModel.login("carlos.mendoza@itq.edu.mx", "123456");
+            authViewModel.login("carlos.mendoza@queretaro.tecnm.mx", "123456");
         });
 
         btnDemoPasajero.setOnClickListener(v -> {
-            etCorreo.setText("ana.torres@itq.edu.mx");
+            etCorreo.setText("ana.torres@queretaro.tecnm.mx");
             etPassword.setText("123456");
-            authViewModel.login("ana.torres@itq.edu.mx", "123456");
+            authViewModel.login("ana.torres@queretaro.tecnm.mx", "123456");
         });
     }
 

@@ -1,5 +1,9 @@
 package com.example.carpoolingestudiantilitq.ui;
 
+import android.Manifest;
+import android.annotation.SuppressLint;
+import android.content.pm.PackageManager;
+import android.location.Location;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -8,8 +12,11 @@ import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -18,9 +25,16 @@ import com.example.carpoolingestudiantilitq.R;
 import com.example.carpoolingestudiantilitq.adapter.SolicitudesAdapter;
 import com.example.carpoolingestudiantilitq.model.Usuario;
 import com.example.carpoolingestudiantilitq.model.Viaje;
+import com.example.carpoolingestudiantilitq.repository.ViajesRepository;
 import com.example.carpoolingestudiantilitq.service.NotificationHelper;
 import com.example.carpoolingestudiantilitq.viewmodel.ConductorViewModel;
 import com.example.carpoolingestudiantilitq.viewmodel.PasajeroViewModel;
+import com.google.android.gms.location.FusedLocationProviderClient;
+import com.google.android.gms.location.LocationCallback;
+import com.google.android.gms.location.LocationRequest;
+import com.google.android.gms.location.LocationResult;
+import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.location.Priority;
 import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.MapView;
@@ -51,9 +65,24 @@ public class DetalleViajeActivity extends AppCompatActivity implements OnMapRead
     private RecyclerView rvSolicitudes;
     private SolicitudesAdapter solicitudesAdapter;
 
-    private Handler gpsSimulationHandler = new Handler(Looper.getMainLooper());
+    // GPS Nativo en tiempo real
+    private FusedLocationProviderClient fusedLocationClient;
+    private LocationCallback locationCallback;
+    private boolean transmitiendoGpsReal = false;
+
+    // Simulación GPS opcional
+    private final Handler gpsSimulationHandler = new Handler(Looper.getMainLooper());
     private Runnable gpsRunnable;
     private double simLat, simLng;
+
+    private final ActivityResultLauncher<String> requestLocationPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
+                if (isGranted) {
+                    iniciarTransmisionGpsReal();
+                } else {
+                    Toast.makeText(this, "Permiso GPS denegado. Puedes usar 'Simular GPS' para pruebas.", Toast.LENGTH_LONG).show();
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -69,9 +98,11 @@ public class DetalleViajeActivity extends AppCompatActivity implements OnMapRead
 
         pasajeroViewModel = new ViewModelProvider(this).get(PasajeroViewModel.class);
         conductorViewModel = new ViewModelProvider(this).get(ConductorViewModel.class);
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
 
         initViews(savedInstanceState);
         setupRecyclerView();
+        setupLocationCallback();
         updateUiData();
         setupObservers();
         setupListeners();
@@ -106,6 +137,21 @@ public class DetalleViajeActivity extends AppCompatActivity implements OnMapRead
         rvSolicitudes.setAdapter(solicitudesAdapter);
     }
 
+    private void setupLocationCallback() {
+        locationCallback = new LocationCallback() {
+            @Override
+            public void onLocationResult(@NonNull LocationResult locationResult) {
+                if (viaje == null) return;
+                Location location = locationResult.getLastLocation();
+                if (location != null) {
+                    double lat = location.getLatitude();
+                    double lng = location.getLongitude();
+                    conductorViewModel.actualizarUbicacionConductor(viaje.getId(), lat, lng);
+                }
+            }
+        };
+    }
+
     private void updateUiData() {
         if (viaje == null) return;
 
@@ -113,7 +159,7 @@ public class DetalleViajeActivity extends AppCompatActivity implements OnMapRead
         tvConductorNombre.setText("Conductor: " + viaje.getConductorNombre());
         tvHoraSalidaDetalle.setText("Hora de Salida: " + viaje.getHoraSalida());
         tvAsientosDetalle.setText("Asientos Disponibles: " + viaje.getAsientosDisponibles() + " / " + viaje.getAsientosTotales());
-        tvEstatusViaje.setText("Estatus: " + viaje.getEstatus().toUpperCase());
+        tvEstatusViaje.setText("Estatus: " + (viaje.getEstatus() != null ? viaje.getEstatus().toUpperCase() : "PROGRAMADO"));
 
         boolean isDriver = currentUser != null && currentUser.getUid().equals(viaje.getConductorId());
         if (isDriver) {
@@ -127,6 +173,20 @@ public class DetalleViajeActivity extends AppCompatActivity implements OnMapRead
             tvHeaderSolicitudes.setVisibility(View.GONE);
             rvSolicitudes.setVisibility(View.GONE);
         }
+    }
+
+    private void actualizarMarcadorVehiculo(double lat, double lng) {
+        if (googleMap == null || viaje == null) return;
+        LatLng pos = new LatLng(lat, lng);
+        if (markerAuto != null) {
+            markerAuto.setPosition(pos);
+        } else {
+            markerAuto = googleMap.addMarker(new MarkerOptions()
+                    .position(pos)
+                    .title("Vehículo ITQ (" + viaje.getConductorNombre() + ")")
+                    .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_AZURE)));
+        }
+        googleMap.animateCamera(CameraUpdateFactory.newLatLng(pos));
     }
 
     private void setupObservers() {
@@ -145,6 +205,19 @@ public class DetalleViajeActivity extends AppCompatActivity implements OnMapRead
         });
 
         if (viaje != null) {
+            // Escuchar cambios en tiempo real del viaje desde Firestore (GPS, estatus y asientos)
+            ViajesRepository.getInstance().escucharViajeEnTiempoReal(viaje.getId())
+                    .observe(this, viajeActualizado -> {
+                        if (viajeActualizado != null) {
+                            this.viaje = viajeActualizado;
+                            updateUiData();
+                            actualizarMarcadorVehiculo(
+                                    viajeActualizado.getLatitudActual(),
+                                    viajeActualizado.getLongitudActual()
+                            );
+                        }
+                    });
+
             conductorViewModel.getSolicitudesDelViajeLiveData(viaje.getId()).observe(this, solicitudes -> {
                 solicitudesAdapter.setSolicitudes(solicitudes);
             });
@@ -154,6 +227,11 @@ public class DetalleViajeActivity extends AppCompatActivity implements OnMapRead
     private void setupListeners() {
         btnSolicitarAsiento.setOnClickListener(v -> {
             if (viaje == null) return;
+
+            if (viaje.getAsientosDisponibles() <= 0) {
+                Toast.makeText(this, "Ya no hay asientos disponibles en este viaje.", Toast.LENGTH_SHORT).show();
+                return;
+            }
 
             String punto = etPuntoAbordaje.getText() != null ? etPuntoAbordaje.getText().toString().trim() : "";
             if (punto.isEmpty()) {
@@ -170,25 +248,52 @@ public class DetalleViajeActivity extends AppCompatActivity implements OnMapRead
         btnIniciarViaje.setOnClickListener(v -> {
             if (viaje != null) {
                 conductorViewModel.iniciarViaje(viaje.getId());
-                viaje.setEstatus("en_curso");
-                tvEstatusViaje.setText("Estatus: EN_CURSO");
-                Toast.makeText(this, "¡Trayecto iniciado hacia el ITQ!", Toast.LENGTH_SHORT).show();
+                verificarPermisoYTransmitirGps();
             }
         });
 
         btnSimularGps.setOnClickListener(v -> {
+            detenerTransmisionGpsReal();
             iniciarSimulacionGps();
         });
 
         btnFinalizarViaje.setOnClickListener(v -> {
             if (viaje != null) {
+                detenerTransmisionGpsReal();
                 detenerSimulacionGps();
                 conductorViewModel.finalizarViaje(viaje.getId());
-                viaje.setEstatus("completado");
-                tvEstatusViaje.setText("Estatus: COMPLETADO");
-                Toast.makeText(this, "Llegada al Campus ITQ confirmada. Trayecto completado.", Toast.LENGTH_SHORT).show();
+                NotificationHelper.mostrarNotificacion(this, "Ruta Campus ITQ", "Llegada al Campus ITQ confirmada.");
             }
         });
+    }
+
+    private void verificarPermisoYTransmitirGps() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED) {
+            iniciarTransmisionGpsReal();
+        } else {
+            requestLocationPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION);
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private void iniciarTransmisionGpsReal() {
+        if (transmitiendoGpsReal) return;
+
+        LocationRequest locationRequest = new LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 3000L)
+                .setMinUpdateIntervalMillis(2000L)
+                .build();
+
+        fusedLocationClient.requestLocationUpdates(locationRequest, locationCallback, Looper.getMainLooper());
+        transmitiendoGpsReal = true;
+        Toast.makeText(this, "Transmitiendo GPS real en vivo hacia Firestore...", Toast.LENGTH_SHORT).show();
+    }
+
+    private void detenerTransmisionGpsReal() {
+        if (transmitiendoGpsReal && fusedLocationClient != null && locationCallback != null) {
+            fusedLocationClient.removeLocationUpdates(locationCallback);
+            transmitiendoGpsReal = false;
+        }
     }
 
     private void iniciarSimulacionGps() {
@@ -204,33 +309,17 @@ public class DetalleViajeActivity extends AppCompatActivity implements OnMapRead
         gpsRunnable = new Runnable() {
             @Override
             public void run() {
-                // Move 10% closer to destination every 2 seconds
                 simLat += (destLat - simLat) * 0.15;
                 simLng += (destLng - simLng) * 0.15;
 
-                viaje.setLatitudActual(simLat);
-                viaje.setLongitudActual(simLng);
-
                 conductorViewModel.actualizarUbicacionConductor(viaje.getId(), simLat, simLng);
-
-                if (googleMap != null) {
-                    LatLng currentPos = new LatLng(simLat, simLng);
-                    if (markerAuto != null) {
-                        markerAuto.setPosition(currentPos);
-                    } else {
-                        markerAuto = googleMap.addMarker(new MarkerOptions()
-                                .position(currentPos)
-                                .title("Vehículo ITQ (" + viaje.getConductorNombre() + ")")
-                                .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_AZURE)));
-                    }
-                    googleMap.animateCamera(CameraUpdateFactory.newLatLng(currentPos));
-                }
 
                 if (Math.abs(simLat - destLat) > 0.0005) {
                     gpsSimulationHandler.postDelayed(this, 2000);
                 } else {
                     Toast.makeText(DetalleViajeActivity.this, "¡El vehículo ha llegado al Campus ITQ!", Toast.LENGTH_LONG).show();
-                    NotificationHelper.mostrarNotificacion(DetalleViajeActivity.this, "Ruta Campus ITQ", "El conductor " + viaje.getConductorNombre() + " ha llegado al Campus ITQ.");
+                    NotificationHelper.mostrarNotificacion(DetalleViajeActivity.this, "Ruta Campus ITQ",
+                            "El conductor " + viaje.getConductorNombre() + " ha llegado al Campus ITQ.");
                 }
             }
         };
@@ -291,6 +380,7 @@ public class DetalleViajeActivity extends AppCompatActivity implements OnMapRead
 
     @Override
     protected void onDestroy() {
+        detenerTransmisionGpsReal();
         detenerSimulacionGps();
         if (mapView != null) mapView.onDestroy();
         super.onDestroy();

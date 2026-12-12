@@ -8,50 +8,20 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
 
-import java.util.HashMap;
-import java.util.Map;
-
 public class AuthRepository {
 
     private static AuthRepository instance;
     private final MutableLiveData<Usuario> currentUserLiveData = new MutableLiveData<>();
     private final MutableLiveData<String> authErrorLiveData = new MutableLiveData<>();
 
-    // Mock in-memory storage fallback for demo / testing
-    private final Map<String, Usuario> mockUsers = new HashMap<>();
-
     private AuthRepository() {
-        // Seed default demo accounts
-        Usuario demoConductor = new Usuario(
-                "user_conductor_1",
-                "Carlos Mendoza",
-                "carlos.mendoza@itq.edu.mx",
-                "conductor",
-                "4421234567",
-                "Nissan Versa Gris - UKJ-88-12",
-                System.currentTimeMillis()
-        );
-        Usuario demoPasajero = new Usuario(
-                "user_pasajero_1",
-                "Ana Sofía Torres",
-                "ana.torres@itq.edu.mx",
-                "pasajero",
-                "4429876543",
-                "",
-                System.currentTimeMillis()
-        );
-        mockUsers.put(demoConductor.getCorreo().toLowerCase(), demoConductor);
-        mockUsers.put(demoPasajero.getCorreo().toLowerCase(), demoPasajero);
-
-        // Check if Firebase Auth has a current user
         try {
             FirebaseAuth auth = FirebaseAuth.getInstance();
             FirebaseUser firebaseUser = auth.getCurrentUser();
             if (firebaseUser != null && firebaseUser.getEmail() != null) {
                 cargarUsuarioFirestore(firebaseUser.getUid(), firebaseUser.getEmail());
             }
-        } catch (Exception e) {
-            // Firebase not configured yet, fallback to mock state
+        } catch (Exception ignored) {
         }
     }
 
@@ -73,7 +43,7 @@ public class AuthRepository {
     public boolean validarCorreoITQ(String correo) {
         if (correo == null) return false;
         String cleanCorreo = correo.trim().toLowerCase();
-        return cleanCorreo.endsWith("@itq.edu.mx") || cleanCorreo.endsWith("@queretaro.tecnm.mx");
+        return cleanCorreo.endsWith("@queretaro.tecnm.mx") || cleanCorreo.endsWith("@itq.edu.mx");
     }
 
     public void login(String correo, String password) {
@@ -84,7 +54,7 @@ public class AuthRepository {
 
         String cleanCorreo = correo.trim().toLowerCase();
         if (!validarCorreoITQ(cleanCorreo)) {
-            authErrorLiveData.setValue("Acceso restringido. Debes ingresar con tu correo institucional (@queretaro.tecnm.mx / @itq.edu.mx).");
+            authErrorLiveData.setValue("Acceso restringido. Ingresa con tu correo institucional (@queretaro.tecnm.mx).");
             return;
         }
 
@@ -97,31 +67,11 @@ public class AuthRepository {
                             cargarUsuarioFirestore(fUser.getUid(), fUser.getEmail());
                         }
                     })
-                    .addOnFailureListener(e -> {
-                        // Fallback to mock user if Firebase call fails or demo account
-                        if (mockUsers.containsKey(cleanCorreo)) {
-                            currentUserLiveData.setValue(mockUsers.get(cleanCorreo));
-                        } else {
-                            authErrorLiveData.setValue("Error de inicio de sesión: " + e.getLocalizedMessage());
-                        }
-                    });
+                    .addOnFailureListener(e ->
+                            authErrorLiveData.setValue("Error de inicio de sesión: " + e.getLocalizedMessage())
+                    );
         } catch (Exception e) {
-            // Fallback to mock user
-            if (mockUsers.containsKey(cleanCorreo)) {
-                currentUserLiveData.setValue(mockUsers.get(cleanCorreo));
-            } else {
-                Usuario tempUser = new Usuario(
-                        "usr_" + System.currentTimeMillis(),
-                        cleanCorreo.split("@")[0],
-                        cleanCorreo,
-                        "pasajero",
-                        "4420001122",
-                        "",
-                        System.currentTimeMillis()
-                );
-                mockUsers.put(cleanCorreo, tempUser);
-                currentUserLiveData.setValue(tempUser);
-            }
+            authErrorLiveData.setValue("Error al conectar con Firebase Auth: " + e.getLocalizedMessage());
         }
     }
 
@@ -133,7 +83,7 @@ public class AuthRepository {
 
         String cleanCorreo = correo != null ? correo.trim().toLowerCase() : "";
         if (!validarCorreoITQ(cleanCorreo)) {
-            authErrorLiveData.setValue("El registro requiere un correo institucional válido (@queretaro.tecnm.mx / @itq.edu.mx).");
+            authErrorLiveData.setValue("El registro requiere un correo institucional válido (@queretaro.tecnm.mx).");
             return;
         }
 
@@ -147,20 +97,25 @@ public class AuthRepository {
             auth.createUserWithEmailAndPassword(cleanCorreo, password)
                     .addOnSuccessListener(authResult -> {
                         FirebaseUser fUser = authResult.getUser();
-                        String uid = fUser != null ? fUser.getUid() : "usr_" + System.currentTimeMillis();
-                        Usuario nuevoUsuario = new Usuario(uid, nombre, cleanCorreo, rol, telefono, vehiculoInfo, System.currentTimeMillis());
-                        guardarUsuarioFirestore(nuevoUsuario);
+                        if (fUser != null) {
+                            fUser.sendEmailVerification();
+                            Usuario nuevoUsuario = new Usuario(
+                                    fUser.getUid(),
+                                    nombre.trim(),
+                                    cleanCorreo,
+                                    rol,
+                                    telefono,
+                                    vehiculoInfo,
+                                    System.currentTimeMillis()
+                            );
+                            guardarUsuarioFirestore(nuevoUsuario);
+                        }
                     })
-                    .addOnFailureListener(e -> {
-                        // Fallback local creation
-                        Usuario nuevoUsuario = new Usuario("usr_" + System.currentTimeMillis(), nombre, cleanCorreo, rol, telefono, vehiculoInfo, System.currentTimeMillis());
-                        mockUsers.put(cleanCorreo, nuevoUsuario);
-                        currentUserLiveData.setValue(nuevoUsuario);
-                    });
+                    .addOnFailureListener(e ->
+                            authErrorLiveData.setValue("Error al registrar en Firebase: " + e.getLocalizedMessage())
+                    );
         } catch (Exception e) {
-            Usuario nuevoUsuario = new Usuario("usr_" + System.currentTimeMillis(), nombre, cleanCorreo, rol, telefono, vehiculoInfo, System.currentTimeMillis());
-            mockUsers.put(cleanCorreo, nuevoUsuario);
-            currentUserLiveData.setValue(nuevoUsuario);
+            authErrorLiveData.setValue("Error de inicialización Firebase: " + e.getLocalizedMessage());
         }
     }
 
@@ -176,17 +131,14 @@ public class AuthRepository {
                                 return;
                             }
                         }
-                        // Default if document does not exist yet
                         Usuario defaultUser = new Usuario(uid, email.split("@")[0], email, "pasajero", "", "", System.currentTimeMillis());
                         currentUserLiveData.setValue(defaultUser);
                     })
-                    .addOnFailureListener(e -> {
-                        Usuario defaultUser = new Usuario(uid, email.split("@")[0], email, "pasajero", "", "", System.currentTimeMillis());
-                        currentUserLiveData.setValue(defaultUser);
-                    });
+                    .addOnFailureListener(e ->
+                            authErrorLiveData.setValue("Error al leer perfil en Firestore: " + e.getLocalizedMessage())
+                    );
         } catch (Exception e) {
-            Usuario defaultUser = new Usuario(uid, email.split("@")[0], email, "pasajero", "", "", System.currentTimeMillis());
-            currentUserLiveData.setValue(defaultUser);
+            authErrorLiveData.setValue("Error de conexión con Firestore: " + e.getLocalizedMessage());
         }
     }
 
@@ -195,16 +147,19 @@ public class AuthRepository {
             FirebaseFirestore db = FirebaseFirestore.getInstance();
             db.collection("usuarios").document(usuario.getUid()).set(usuario)
                     .addOnSuccessListener(aVoid -> currentUserLiveData.setValue(usuario))
-                    .addOnFailureListener(e -> currentUserLiveData.setValue(usuario));
+                    .addOnFailureListener(e ->
+                            authErrorLiveData.setValue("Cuenta creada, pero falló guardar perfil: " + e.getLocalizedMessage())
+                    );
         } catch (Exception e) {
-            currentUserLiveData.setValue(usuario);
+            authErrorLiveData.setValue("Error al guardar perfil: " + e.getLocalizedMessage());
         }
     }
 
     public void cerrarSesion() {
         try {
             FirebaseAuth.getInstance().signOut();
-        } catch (Exception ignored) {}
+        } catch (Exception ignored) {
+        }
         currentUserLiveData.setValue(null);
     }
 }

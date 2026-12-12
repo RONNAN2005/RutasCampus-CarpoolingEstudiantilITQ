@@ -98,7 +98,7 @@
                     style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Correo Institucional (@queretaro.tecnm.mx / @itq.edu.mx)"
+                    android:hint="Correo Institucional (@queretaro.tecnm.mx / @queretaro.tecnm.mx)"
                     android:textColorHint="@color/itq_placeholder"
                     app:hintTextColor="@color/itq_placeholder_active"
                     android:layout_marginBottom="12dp">
