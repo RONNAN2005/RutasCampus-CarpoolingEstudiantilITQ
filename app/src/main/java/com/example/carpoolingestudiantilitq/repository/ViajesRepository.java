@@ -74,6 +74,10 @@ public class ViajesRepository {
         return operacionStatusLiveData;
     }
 
+    public void limpiarEstadoOperacion(){
+        operacionStatusLiveData.setValue(null);
+    }
+
     public void seleccionarViaje(Viaje viaje) {
         viajeSeleccionadoLiveData.postValue(viaje);
     }

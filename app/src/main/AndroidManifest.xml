@@ -20,11 +20,6 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.CarpoolingEstudiantilITQ">
 
-        <!-- Google Maps API Key -->
-        <meta-data
-            android:name="com.google.android.geo.API_KEY"
-            android:value="AIzaSyITQ_Carpooling_Demo_Maps_Key" />
-
         <!-- FCM Service -->
         <service
             android:name=".service.MyFirebaseMessagingService"

@@ -47,10 +47,10 @@
                     style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Punto de Origen (ej. Plaza del Parque)"
+                    android:hint="Punto de Origen (ej. Plaza Antea, Juriquilla)"
                     android:textColorHint="@color/itq_placeholder"
                     app:hintTextColor="@color/itq_placeholder_active"
-                    android:layout_marginBottom="12dp">
+                    android:layout_marginBottom="8dp">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etOrigenNombre"
@@ -60,6 +60,40 @@
                         android:textColor="@color/itq_text_primary"
                         android:text="Plaza del Parque, Qro." />
                 </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Botón para geocodificar la dirección en el mapa -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnBuscarUbicacion"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:text="Ubicar dirección en el mapa"
+                    android:textSize="13sp"
+                    app:cornerRadius="8dp"
+                    android:layout_marginBottom="8dp" />
+
+                <!-- Mapa interactivo para fijar el punto verde de origen -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="200dp"
+                    app:cardCornerRadius="10dp"
+                    app:cardElevation="2dp"
+                    android:layout_marginBottom="6dp">
+
+                    <com.mapbox.maps.MapView
+                        android:id="@+id/mapViewOrigen"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+                </com.google.android.material.card.MaterialCardView>
+
+                <TextView
+                    android:id="@+id/tvCoordsOrigen"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Toca el mapa para ajustar el punto verde de salida (20.6135, -100.3846)"
+                    android:textSize="12sp"
+                    android:textColor="@color/itq_text_secondary"
+                    android:layout_marginBottom="14dp" />
 
                 <!-- Selector Destino Campus ITQ -->
                 <TextView
@@ -74,23 +108,23 @@
                     android:id="@+id/rgDestino"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:layout_marginBottom="12dp">
+                    android:layout_marginBottom="12dp"
+                    android:orientation="vertical">
 
                     <RadioButton
                         android:id="@+id/rbCampusCentro"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:checked="true"
                         android:text="ITQ Campus Centro (Av. Tecnológico)"
-                        android:textColor="@color/itq_text_primary"
-                        android:checked="true"/>
+                        android:textColor="@color/itq_text_primary" />
 
                     <RadioButton
                         android:id="@+id/rbCampusNorte"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/itq_text_primary"
-                        android:text="ITQ Campus Norte (Juriquilla)"/>
+                        android:text="ITQ Campus Norte (Juriquilla)"
+                        android:textColor="@color/itq_text_primary" />
                 </RadioGroup>
 
                 <!-- Hora de Salida -->

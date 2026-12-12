@@ -50,7 +50,7 @@ dependencies {
     implementation("androidx.cardview:cardview:1.0.0")
 
     // Google Play Services
-    implementation("com.google.android.gms:play-services-maps:18.2.0")
+    implementation("com.mapbox.maps:android:11.18.1")
     implementation("com.google.android.gms:play-services-location:21.3.0")
 
     // Firebase (Firebase BoM)
